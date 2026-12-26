@@ -1,5 +1,5 @@
 const checkoutLink = "https://hotm.io/diagnostico-despertar-audiobook";
-const whatsappPhone = "5549992993138";
+const whatsappPhone = "5594992993138";
 const whatsappMessage =
   "Olá! Tenho algumas dúvidas sobre a experiência Despertar com audiobook, ebook interativo, diagnóstico e plano de ação. Pode me ajudar?";
 const oldPrice = "R$ 97,90";

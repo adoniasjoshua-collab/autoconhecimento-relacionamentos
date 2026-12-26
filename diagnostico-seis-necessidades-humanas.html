@@ -118,10 +118,11 @@
       ]
     }
   </script>
+  <script src="assets/js/tracking.js" defer></script>
 </head>
 <body data-sheets-webhook=""
   data-hotmart-checkout="https://hotm.io/diagnostico-despertar-audiobook"
-  data-whatsapp-link="https://wa.me/5549992993138?text=Olá!%20Acabei%20de%20fazer%20o%20diagnóstico%20das%206%20necessidades%20humanas%20e%20quero%20tirar%20uma%20dúvida."
+  data-whatsapp-link="https://wa.me/5594992993138?text=Olá!%20Acabei%20de%20fazer%20o%20diagnóstico%20das%206%20necessidades%20humanas%20e%20quero%20tirar%20uma%20dúvida."
 >
   <header class="topbar">
     <div class="container topbar__inner">
@@ -134,7 +135,7 @@
         <a href="videos-para-melhorar-relacionamentos.html">Vídeos</a>
         <a href="diagnostico-polaridade-relacional.html">Polaridade</a>
         <a href="index.html">Página principal</a>
-        <a class="btn btn--ghost btn--small" href="#lead">Começar agora</a>
+        <a class="btn btn--ghost btn--small" href="#diagnosis">Começar agora</a>
       </nav>
     </div>
   </header>
@@ -156,7 +157,7 @@
           </p>
 
           <div class="hero__actions">
-            <a class="btn btn--primary" href="#lead">Fazer diagnóstico gratuito</a>
+            <a class="btn btn--primary" href="#diagnosis">Fazer diagnóstico gratuito</a>
             <a class="btn btn--secondary" href="#offer">Ver o próximo passo</a>
           </div>
 
@@ -218,6 +219,273 @@
             <strong>Você pode ampliar a leitura</strong>
             <span>Se quiser outra perspectiva complementar, faça também o teste de polaridade relacional.</span>
           </article>
+        </div>
+      </div>
+    </section>
+
+    
+
+    <section class="section" id="diagnosis">
+      <div class="container diagnosis">
+        <div class="section-heading section-heading--center">
+          <span class="section-heading__eyebrow">Diagnóstico gamificado</span>
+          <h2>Responda com honestidade. O resultado fica muito mais útil quando a gente para de posar para a foto.</h2>
+          <p>
+            Leva poucos minutos. Você responde 12 perguntas, uma de cada vez, e recebe uma leitura emocional
+            clara sobre o momento do relacionamento.
+          </p>
+        </div>
+
+        <div class="lead__grid">
+          <div class="lead__content">
+            <div class="info-card">
+              <h3>Como funciona, sem enrolação:</h3>
+              <ul class="info-list">
+                <li>Responde 12 perguntas, uma de cada vez (cerca de 3 minutos).</li>
+                <li>Descobre qual das 6 necessidades está pedindo atenção.</li>
+                <li>Recebe uma leitura personalizada e um plano prático de 7 dias.</li>
+              </ul>
+            </div>
+
+            
+          </div>
+
+          <div class="quiz-card">
+            <div class="quiz-card__header">
+              <div>
+                <span class="quiz-card__label">Seu avanço</span>
+                <p class="quiz-card__status" id="quizStatus">Responda com honestidade: são 12 perguntas.</p>
+              </div>
+              <div class="quiz-progress">
+                <div class="quiz-progress__track" aria-hidden="true">
+                  <span class="quiz-progress__bar" id="quizProgressBar"></span>
+                </div>
+                <div class="quiz-progress__meta">
+                  <span id="quizStepLabel">Pergunta 0 de 12</span>
+                  <span id="quizProgressPercent">0%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="quiz-gameboard" aria-label="Painel de progresso do diagnóstico">
+              <div class="quiz-gameboard__top">
+                <span class="quiz-gameboard__pill" id="quizEnergyLabel">Energia de clareza: aguardando liberação</span>
+                <span class="quiz-gameboard__pill quiz-gameboard__pill--accent" id="quizMilestone">Missão travada</span>
+              </div>
+              <div class="quiz-badges" id="quizBadges" aria-live="polite">
+                <span class="quiz-badge">Entrada</span>
+                <span class="quiz-badge">Leitura</span>
+                <span class="quiz-badge">Virada</span>
+              </div>
+            </div>
+
+            <div class="quiz-lock is-hidden" id="quizLocked">
+              <h3>Seu diagnóstico está pronto. 🎯</h3>
+              <p>
+                Para quem é este resultado? Deixe seu nome e WhatsApp para ver agora a sua necessidade dominante
+                e o plano de 7 dias.
+              </p>
+              <form class="lead-form" id="leadForm" novalidate>
+              <div class="field" id="lead">
+                <label for="name">Seu nome</label>
+                <input
+                  id="name"
+                  name="name"
+                  type="text"
+                  placeholder="Como você quer ser chamado(a)"
+                  autocomplete="name"
+                >
+                <span class="field__error" id="error-name"></span>
+              </div>
+
+              <div class="field">
+                <label for="whatsapp">WhatsApp</label>
+                <input
+                  id="whatsapp"
+                  name="whatsapp"
+                  type="tel"
+                  placeholder="(11) 99999-9999"
+                  inputmode="numeric"
+                  autocomplete="tel"
+                >
+                <span class="field__error" id="error-whatsapp"></span>
+              </div>
+
+              <label class="checkbox-field" for="consent">
+                <input id="consent" name="consent" type="checkbox">
+                <span>
+                  Autorizo contato sobre meu diagnóstico, conteúdos relacionados e o audiobook de aprofundamento.
+                </span>
+              </label>
+              <span class="field__error" id="error-consent"></span>
+
+              <button class="btn btn--primary btn--full" type="submit">Ver meu resultado agora</button>
+
+              <p class="lead-form__note">
+                Seus dados são usados só para enviar o seu diagnóstico e falar com você pelo WhatsApp. Nada de spam.
+              </p>
+
+              <div class="form-status" id="formStatus" aria-live="polite"></div>
+            </form>
+            </div>
+
+            <div class="quiz-flow" id="quizFlow">
+              <div class="quiz-question" id="quizQuestion"></div>
+              <div class="quiz-options" id="quizOptions"></div>
+
+              <div class="quiz-actions">
+                <button class="btn btn--ghost" id="quizBackButton" type="button">Voltar uma pergunta</button>
+              </div>
+            </div>
+
+            <div class="quiz-complete is-hidden" id="quizComplete">
+              <h3>Diagnóstico concluído.</h3>
+              <p>
+                Seu resultado já foi liberado abaixo. Se quiser, você pode refazer em outro momento
+                e comparar como a relação evoluiu.
+              </p>
+              <div class="quiz-complete__reward" id="quizReward">Selo desbloqueado: leitura concluída com coragem e clareza.</div>
+              <p style="margin:12px 0 8px">Quer uma segunda leitura? <a href="teste-dependencia-emocional.html">Teste de dependência emocional</a> · <a href="diagnostico-polaridade-relacional.html">Teste de polaridade relacional</a></p>
+              <button class="btn btn--ghost" id="resetQuizButton" type="button">Refazer diagnóstico</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section result is-hidden" id="result">
+      <div class="container">
+        <div class="section-heading">
+          <span class="section-heading__eyebrow">Resultado personalizado</span>
+          <h2>Quando o casal nomeia a dor certa, a conversa muda de nível.</h2>
+          <p>
+            Seu resultado mostra o clima emocional atual, a necessidade mais sensível e um próximo passo
+            simples para sair da repetição.
+          </p>
+        </div>
+
+        <div class="result__grid">
+          <article class="result-card" id="resultCard" aria-live="polite"></article>
+          <aside class="result-side" id="resultSide"></aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="offer">
+      <div class="container"><p class="offer-personal" id="offerPersonal" hidden style="max-width:760px;margin:0 auto 24px;padding:16px 18px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);font-size:1.05rem;line-height:1.55"></p></div>
+      <div class="container">
+        <div class="section-heading">
+          <span class="section-heading__eyebrow">Próximo passo</span>
+          <h2>Para quem quer amadurecer a relação sem esperar a próxima crise para agir.</h2>
+          <p>
+            <strong>Acorde Antes Que Seja Tarde</strong> entra como um guia direto sobre maturidade,
+            comunicação, presença emocional e reconexão. Nada de promessa mirabolante. É clareza,
+            verdade e aplicação prática para quem quer tratar a relação com seriedade.
+          </p>
+        </div>
+
+        <div class="offer__grid">
+          <div class="offer__content">
+            <div class="offer-panel">
+              <h3>O que o audiobook ajuda a destravar:</h3>
+              <ul class="offer-list">
+                <li>Conversas mais maduras, sem grito, ironia ou silêncio punitivo.</li>
+                <li>Reconexão emocional para casais que ainda se amam, mas se perderam no ritmo.</li>
+                <li>Mais consciência sobre hábitos, postura, ego e responsabilidade afetiva.</li>
+                <li>Uma visão prática para sair do “depois a gente vê” e construir com intenção.</li>
+              </ul>
+            </div>
+
+            <div class="transform-grid" aria-label="Principais ganhos do audiobook">
+              <article class="transform-card">
+                <h3>Comunicação madura</h3>
+                <p>Você entende como falar a verdade sem transformar toda conversa em duelo.</p>
+              </article>
+              <article class="transform-card">
+                <h3>Presença emocional</h3>
+                <p>Aprende a estar inteiro na relação, e não só fisicamente no mesmo ambiente.</p>
+              </article>
+              <article class="transform-card">
+                <h3>Reconexão prática</h3>
+                <p>Recebe direção para sair do desgaste e voltar a criar vínculo com intencionalidade.</p>
+              </article>
+              <article class="transform-card">
+                <h3>Base humana e aplicável</h3>
+                <p>Uma perspectiva sóbria, profunda e prática para amadurecer decisões e vínculos.</p>
+              </article>
+            </div>
+          </div>
+
+          <aside class="offer__aside">
+            <div class="offer-box">
+              <div class="cover-card cover-card--small">
+                <span class="cover-card__tag">Audiobook digital</span>
+                <span class="cover-card__format">Relacionamento, maturidade e conexão</span>
+                <h3>Acorde Antes Que Seja Tarde</h3>
+                <p>Para quem cansou de amar no improviso.</p>
+              </div>
+
+              <ul class="offer-meta">
+                <li>Escuta leve no celular, no seu ritmo.</li>
+                <li>Ideal para quem quer clareza antes de exigir mudança do outro.</li>
+                <li>Próximo passo natural para quem fez o diagnóstico e quer aprofundar.</li>
+              </ul>
+
+              <div class="offer-box__actions">
+                <a class="btn btn--primary btn--full" data-checkout-link href="#">Ouvir o audiobook agora</a>
+                <a class="btn btn--ghost btn--full" href="index.html">Ver a página principal</a>
+              </div>
+
+              <p class="offer-box__note">
+                O checkout abre em nova aba. Se quiser tirar dúvidas antes, você também pode falar no WhatsApp.
+              </p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tinted" id="support">
+      <div class="container">
+        <div class="section-heading">
+          <span class="section-heading__eyebrow">Suporte e clareza</span>
+          <h2>Se o diagnóstico mexeu com você, não deixe isso morrer no “depois eu vejo”.</h2>
+          <p>
+            Você pode aprofundar com o audiobook ou falar no WhatsApp para tirar dúvidas antes de seguir.
+            O importante é não voltar para o automático depois de enxergar o que precisava ser visto.
+          </p>
+        </div>
+
+        <div class="gift-grid">
+          <article class="gift-card">
+            <span class="gift-card__tag">Diagnóstico</span>
+            <h3>Entender a raiz muda a conversa</h3>
+            <p>
+              Quando você descobre qual necessidade está mais sensível, para de bater no sintoma e começa a agir na causa.
+            </p>
+          </article>
+
+          <article class="gift-card">
+            <span class="gift-card__tag">Direção</span>
+            <h3>Resultado sem próximo passo vira só insight bonito</h3>
+            <p>
+              O valor real está em transformar clareza em decisão, postura e reconstrução prática do vínculo.
+            </p>
+          </article>
+
+          <div class="gift-showcase">
+            <h3>Quer ajuda para dar o próximo passo?</h3>
+            <p>
+              Fale no WhatsApp e tire dúvidas sobre o diagnóstico, sobre o audiobook ou sobre o melhor caminho
+              para continuar essa jornada com mais maturidade e intenção.
+            </p>
+            <ul class="info-list">
+              <li>Contato direto e simples pelo WhatsApp.</li>
+              <li>Ideal para quem quer entender melhor o resultado antes de comprar.</li>
+              <li>Boa opção para quem precisa de mais segurança para agir hoje.</li>
+            </ul>
+            <a class="btn btn--whatsapp btn--full" data-whatsapp-link href="#">Falar no WhatsApp</a>
+          </div>
         </div>
       </div>
     </section>
@@ -347,268 +615,6 @@
       </div>
     </section>
 
-    <section class="section" id="diagnosis">
-      <div class="container diagnosis">
-        <div class="section-heading section-heading--center">
-          <span class="section-heading__eyebrow">Diagnóstico gamificado</span>
-          <h2>Responda com honestidade. O resultado fica muito mais útil quando a gente para de posar para a foto.</h2>
-          <p>
-            Leva poucos minutos. Você deixa seu nome e WhatsApp, faz o quiz e recebe uma leitura emocional
-            clara sobre o momento do relacionamento.
-          </p>
-        </div>
-
-        <div class="lead__grid">
-          <div class="lead__content">
-            <div class="info-card">
-              <h3>Como funciona, sem enrolação:</h3>
-              <ul class="info-list">
-                <li>Você informa nome e WhatsApp para salvar o resultado.</li>
-                <li>Responde 12 perguntas, uma de cada vez.</li>
-                <li>Recebe uma leitura personalizada e um próximo passo claro.</li>
-              </ul>
-            </div>
-
-            <form class="lead-form" id="leadForm" novalidate>
-              <div class="field" id="lead">
-                <label for="name">Seu nome</label>
-                <input
-                  id="name"
-                  name="name"
-                  type="text"
-                  placeholder="Como você quer ser chamado(a)"
-                  autocomplete="name"
-                >
-                <span class="field__error" id="error-name"></span>
-              </div>
-
-              <div class="field">
-                <label for="whatsapp">WhatsApp</label>
-                <input
-                  id="whatsapp"
-                  name="whatsapp"
-                  type="tel"
-                  placeholder="(11) 99999-9999"
-                  inputmode="numeric"
-                  autocomplete="tel"
-                >
-                <span class="field__error" id="error-whatsapp"></span>
-              </div>
-
-              <label class="checkbox-field" for="consent">
-                <input id="consent" name="consent" type="checkbox">
-                <span>
-                  Autorizo contato sobre meu diagnóstico, conteúdos relacionados e o audiobook de aprofundamento.
-                </span>
-              </label>
-              <span class="field__error" id="error-consent"></span>
-
-              <button class="btn btn--primary btn--full" type="submit">Liberar meu diagnóstico</button>
-
-              <p class="lead-form__note">
-                Seus dados são usados só para enviar o seu diagnóstico e falar com você pelo WhatsApp. Nada de spam.
-              </p>
-
-              <div class="form-status" id="formStatus" aria-live="polite"></div>
-            </form>
-          </div>
-
-          <div class="quiz-card">
-            <div class="quiz-card__header">
-              <div>
-                <span class="quiz-card__label">Seu avanço</span>
-                <p class="quiz-card__status" id="quizStatus">Preencha o formulário para destravar o diagnóstico.</p>
-              </div>
-              <div class="quiz-progress">
-                <div class="quiz-progress__track" aria-hidden="true">
-                  <span class="quiz-progress__bar" id="quizProgressBar"></span>
-                </div>
-                <div class="quiz-progress__meta">
-                  <span id="quizStepLabel">Pergunta 0 de 12</span>
-                  <span id="quizProgressPercent">0%</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="quiz-gameboard" aria-label="Painel de progresso do diagnóstico">
-              <div class="quiz-gameboard__top">
-                <span class="quiz-gameboard__pill" id="quizEnergyLabel">Energia de clareza: aguardando liberação</span>
-                <span class="quiz-gameboard__pill quiz-gameboard__pill--accent" id="quizMilestone">Missão travada</span>
-              </div>
-              <div class="quiz-badges" id="quizBadges" aria-live="polite">
-                <span class="quiz-badge">Entrada</span>
-                <span class="quiz-badge">Leitura</span>
-                <span class="quiz-badge">Virada</span>
-              </div>
-            </div>
-
-            <div class="quiz-lock" id="quizLocked">
-              <h3>O diagnóstico está pronto. Só falta você abrir a porta.</h3>
-              <p>
-                Deixe nome e WhatsApp ao lado para salvar o resultado e seguir sem perder seu progresso.
-              </p>
-              <a class="btn btn--secondary" href="#lead">Preencher agora</a>
-            </div>
-
-            <div class="quiz-flow is-hidden" id="quizFlow">
-              <div class="quiz-question" id="quizQuestion"></div>
-              <div class="quiz-options" id="quizOptions"></div>
-
-              <div class="quiz-actions">
-                <button class="btn btn--ghost" id="quizBackButton" type="button">Voltar uma pergunta</button>
-              </div>
-            </div>
-
-            <div class="quiz-complete is-hidden" id="quizComplete">
-              <h3>Diagnóstico concluído.</h3>
-              <p>
-                Seu resultado já foi liberado abaixo. Se quiser, você pode refazer em outro momento
-                e comparar como a relação evoluiu.
-              </p>
-              <div class="quiz-complete__reward" id="quizReward">Selo desbloqueado: leitura concluída com coragem e clareza.</div>
-              <button class="btn btn--ghost" id="resetQuizButton" type="button">Refazer diagnóstico</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section result is-hidden" id="result">
-      <div class="container">
-        <div class="section-heading">
-          <span class="section-heading__eyebrow">Resultado personalizado</span>
-          <h2>Quando o casal nomeia a dor certa, a conversa muda de nível.</h2>
-          <p>
-            Seu resultado mostra o clima emocional atual, a necessidade mais sensível e um próximo passo
-            simples para sair da repetição.
-          </p>
-        </div>
-
-        <div class="result__grid">
-          <article class="result-card" id="resultCard" aria-live="polite"></article>
-          <aside class="result-side" id="resultSide"></aside>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="offer">
-      <div class="container">
-        <div class="section-heading">
-          <span class="section-heading__eyebrow">Próximo passo</span>
-          <h2>Para quem quer amadurecer a relação sem esperar a próxima crise para agir.</h2>
-          <p>
-            <strong>Acorde Antes Que Seja Tarde</strong> entra como um guia direto sobre maturidade,
-            comunicação, presença emocional e reconexão. Nada de promessa mirabolante. É clareza,
-            verdade e aplicação prática para quem quer tratar a relação com seriedade.
-          </p>
-        </div>
-
-        <div class="offer__grid">
-          <div class="offer__content">
-            <div class="offer-panel">
-              <h3>O que o audiobook ajuda a destravar:</h3>
-              <ul class="offer-list">
-                <li>Conversas mais maduras, sem grito, ironia ou silêncio punitivo.</li>
-                <li>Reconexão emocional para casais que ainda se amam, mas se perderam no ritmo.</li>
-                <li>Mais consciência sobre hábitos, postura, ego e responsabilidade afetiva.</li>
-                <li>Uma visão prática para sair do “depois a gente vê” e construir com intenção.</li>
-              </ul>
-            </div>
-
-            <div class="transform-grid" aria-label="Principais ganhos do audiobook">
-              <article class="transform-card">
-                <h3>Comunicação madura</h3>
-                <p>Você entende como falar a verdade sem transformar toda conversa em duelo.</p>
-              </article>
-              <article class="transform-card">
-                <h3>Presença emocional</h3>
-                <p>Aprende a estar inteiro na relação, e não só fisicamente no mesmo ambiente.</p>
-              </article>
-              <article class="transform-card">
-                <h3>Reconexão prática</h3>
-                <p>Recebe direção para sair do desgaste e voltar a criar vínculo com intencionalidade.</p>
-              </article>
-              <article class="transform-card">
-                <h3>Base humana e aplicável</h3>
-                <p>Uma perspectiva sóbria, profunda e prática para amadurecer decisões e vínculos.</p>
-              </article>
-            </div>
-          </div>
-
-          <aside class="offer__aside">
-            <div class="offer-box">
-              <div class="cover-card cover-card--small">
-                <span class="cover-card__tag">Audiobook digital</span>
-                <span class="cover-card__format">Relacionamento, maturidade e conexão</span>
-                <h3>Acorde Antes Que Seja Tarde</h3>
-                <p>Para quem cansou de amar no improviso.</p>
-              </div>
-
-              <ul class="offer-meta">
-                <li>Escuta leve no celular, no seu ritmo.</li>
-                <li>Ideal para quem quer clareza antes de exigir mudança do outro.</li>
-                <li>Próximo passo natural para quem fez o diagnóstico e quer aprofundar.</li>
-              </ul>
-
-              <div class="offer-box__actions">
-                <a class="btn btn--primary btn--full" data-checkout-link href="#">Ouvir o audiobook agora</a>
-                <a class="btn btn--ghost btn--full" href="index.html">Ver a página principal</a>
-              </div>
-
-              <p class="offer-box__note">
-                O checkout abre em nova aba. Se quiser tirar dúvidas antes, você também pode falar no WhatsApp.
-              </p>
-            </div>
-          </aside>
-        </div>
-      </div>
-    </section>
-
-    <section class="section section--tinted" id="support">
-      <div class="container">
-        <div class="section-heading">
-          <span class="section-heading__eyebrow">Suporte e clareza</span>
-          <h2>Se o diagnóstico mexeu com você, não deixe isso morrer no “depois eu vejo”.</h2>
-          <p>
-            Você pode aprofundar com o audiobook ou falar no WhatsApp para tirar dúvidas antes de seguir.
-            O importante é não voltar para o automático depois de enxergar o que precisava ser visto.
-          </p>
-        </div>
-
-        <div class="gift-grid">
-          <article class="gift-card">
-            <span class="gift-card__tag">Diagnóstico</span>
-            <h3>Entender a raiz muda a conversa</h3>
-            <p>
-              Quando você descobre qual necessidade está mais sensível, para de bater no sintoma e começa a agir na causa.
-            </p>
-          </article>
-
-          <article class="gift-card">
-            <span class="gift-card__tag">Direção</span>
-            <h3>Resultado sem próximo passo vira só insight bonito</h3>
-            <p>
-              O valor real está em transformar clareza em decisão, postura e reconstrução prática do vínculo.
-            </p>
-          </article>
-
-          <div class="gift-showcase">
-            <h3>Quer ajuda para dar o próximo passo?</h3>
-            <p>
-              Fale no WhatsApp e tire dúvidas sobre o diagnóstico, sobre o audiobook ou sobre o melhor caminho
-              para continuar essa jornada com mais maturidade e intenção.
-            </p>
-            <ul class="info-list">
-              <li>Contato direto e simples pelo WhatsApp.</li>
-              <li>Ideal para quem quer entender melhor o resultado antes de comprar.</li>
-              <li>Boa opção para quem precisa de mais segurança para agir hoje.</li>
-            </ul>
-            <a class="btn btn--whatsapp btn--full" data-whatsapp-link href="#">Falar no WhatsApp</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <section class="section" id="faq">
       <div class="container">
         <div class="section-heading">
@@ -716,7 +722,7 @@
         </p>
 
         <div class="closing__actions">
-          <a class="btn btn--primary" href="#lead">Começar agora</a>
+          <a class="btn btn--primary" href="#diagnosis">Começar agora</a>
           <a class="btn btn--secondary" data-whatsapp-link href="#">Tirar dúvidas no WhatsApp</a>
         </div>
 
