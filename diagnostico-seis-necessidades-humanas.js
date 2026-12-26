@@ -1149,19 +1149,21 @@ function buildPayload(eventType) {
 }
 
 function sendLeadToWebhook(data) {
-  // Integre aqui quando quiser enviar os dados para:
-  // - n8n webhook
-  // - Google Sheets / Apps Script
-  // - Supabase Edge Function
-  // - automação de WhatsApp
-  //
-  // Exemplo:
-  // return fetch("https://SEU-WEBHOOK-AQUI", {
-  //   method: "POST",
-  //   headers: { "Content-Type": "application/json" },
-  //   body: JSON.stringify(data)
-  // });
-  void data;
+  // Envia o lead para a planilha Google (Apps Script). A URL fica no atributo
+  // data-sheets-webhook do <body>; vazio = não envia (só salva no navegador).
+  const url = document.body.dataset.sheetsWebhook;
+  if (!url) return;
+  try {
+    fetch(url, {
+      method: "POST",
+      mode: "no-cors",
+      keepalive: true,
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(data)
+    }).catch(() => {});
+  } catch (error) {
+    // falha de rede não pode travar o diagnóstico
+  }
 }
 
 function loadState() {
