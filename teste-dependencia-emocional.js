@@ -1,6 +1,6 @@
 const checkoutUrl = "https://hotm.io/diagnostico-despertar-audiobook";
 const whatsappUrl =
-  "https://wa.me/5549992993138?text=Ol%C3%A1!%20Fiz%20o%20teste%20de%20depend%C3%AAncia%20emocional%20e%20quero%20entender%20meu%20pr%C3%B3ximo%20passo.";
+  "https://wa.me/5594992993138?text=Ol%C3%A1!%20Fiz%20o%20teste%20de%20depend%C3%AAncia%20emocional%20e%20quero%20entender%20meu%20pr%C3%B3ximo%20passo.";
 
 const questions = [
   {

@@ -1,5 +1,5 @@
 const checkoutLink = "https://hotm.io/diagnostico-despertar-audiobook";
-const whatsappPhone = "5549992993138";
+const whatsappPhone = "5594992993138";
 const whatsappMessage =
   "Olá! Tenho algumas dúvidas sobre a experiência Despertar com audiobook, ebook interativo, diagnóstico e plano de ação. Pode me ajudar?";
 const oldPrice = "R$ 97,90";
@@ -7,7 +7,7 @@ const newPrice = "R$ 37,90";
 const headlineText =
   "Autoconhecimento para relacionamentos: entenda seus padrões e receba um plano prático para agir com mais clareza";
 const subheadlineText =
-  "Uma experiência guiada com audiobook transformacional, ebook interativo gamificado, diagnóstico inteligente e plano de ação prático para quem quer melhorar relacionamentos, fortalecer o amor-próprio e sair do piloto automático emocional.";
+  "Comece pelo diagnóstico gratuito: em 12 perguntas você descobre qual necessidade está travando o seu relacionamento e recebe um plano prático de 7 dias. Quando fizer sentido, aprofunde com o Despertar.";
 const fallbackCheckoutSection = "#oferta";
 
 document.addEventListener("DOMContentLoaded", () => {

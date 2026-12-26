@@ -427,6 +427,7 @@ document.addEventListener("DOMContentLoaded", init);
 
 function init() {
   elements = {
+    offerPersonal: document.getElementById("offerPersonal"),
     leadForm: document.getElementById("leadForm"),
     name: document.getElementById("name"),
     whatsapp: document.getElementById("whatsapp"),
@@ -482,11 +483,16 @@ function handleLeadSubmit(event) {
   };
   saveState();
 
-  showFormMessage("Diagnóstico liberado. Agora responda às perguntas abaixo.", "success");
+  showFormMessage("Pronto! Seu resultado está logo abaixo.", "success");
   sendLeadToWebhook(buildPayload("lead_capture"));
+  window.despertarTrack?.("lead_submit", { source: "diagnostico-seis-necessidades" });
+  if (state.quiz.result) {
+    sendLeadToWebhook(buildPayload("quiz_completed"));
+    window.despertarTrack?.("quiz_complete", { primary_need: state.quiz.result.primaryNeed });
+  }
 
   render();
-  scrollToSection("diagnosis");
+  scrollToSection(state.quiz.result ? "result" : "diagnosis");
 }
 
 function validateLeadForm() {
@@ -582,12 +588,12 @@ function renderLeadState() {
 }
 
 function renderQuizState() {
-  if (!state.lead) {
+  if (state.quiz.result && !state.lead) {
     elements.quizLocked.classList.remove("is-hidden");
     elements.quizFlow.classList.add("is-hidden");
     elements.quizComplete.classList.add("is-hidden");
-    elements.quizStatus.textContent = "Preencha o formulário para destravar o diagnóstico.";
-    updateQuizProgress(0, false, false);
+    elements.quizStatus.textContent = "Diagnóstico pronto. Falta só dizer para quem é o resultado.";
+    updateQuizProgress(quizQuestions.length, true, true);
     return;
   }
 
@@ -659,6 +665,10 @@ function animateQuizTransition(callback) {
 }
 
 function handleAnswerSelection(questionIndex, option) {
+  if (questionIndex === 0 && !state.quiz.answers.length) {
+    window.despertarTrack?.("quiz_start", { source: "diagnostico-seis-necessidades" });
+  }
+  window.despertarTrack?.("quiz_question", { question_number: questionIndex + 1 });
   state.quiz.answers[questionIndex] = {
     questionId: quizQuestions[questionIndex].id,
     need: quizQuestions[questionIndex].need,
@@ -705,14 +715,19 @@ function completeQuiz() {
   state.quiz.currentQuestion = quizQuestions.length;
 
   saveState();
-  sendLeadToWebhook(buildPayload("quiz_completed"));
+  window.despertarTrack?.("quiz_finished", { primary_need: primaryNeed });
+  if (state.lead) {
+    sendLeadToWebhook(buildPayload("quiz_completed"));
+    window.despertarTrack?.("quiz_complete", { primary_need: primaryNeed });
+  }
 
   render();
-  scrollToSection("result");
+  scrollToSection(state.lead ? "result" : "diagnosis");
 }
 
 function renderResultState() {
-  if (!state.quiz.result) {
+  renderOfferPersonal();
+  if (!state.quiz.result || !state.lead) {
     elements.resultSection.classList.add("is-hidden");
     elements.resultCard.className = "result-card";
     elements.resultSide.className = "result-side";
@@ -1149,19 +1164,49 @@ function buildPayload(eventType) {
 }
 
 function sendLeadToWebhook(data) {
-  // Integre aqui quando quiser enviar os dados para:
-  // - n8n webhook
-  // - Google Sheets / Apps Script
-  // - Supabase Edge Function
-  // - automação de WhatsApp
-  //
-  // Exemplo:
-  // return fetch("https://SEU-WEBHOOK-AQUI", {
-  //   method: "POST",
-  //   headers: { "Content-Type": "application/json" },
-  //   body: JSON.stringify(data)
-  // });
-  void data;
+  // Envia o lead para a planilha Google (Apps Script). A URL fica no atributo
+  // data-sheets-webhook do <body>; vazio = não envia (só salva no navegador).
+  const url = document.body.dataset.sheetsWebhook;
+  if (!url) return;
+  try {
+    fetch(url, {
+      method: "POST",
+      mode: "no-cors",
+      keepalive: true,
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(data)
+    }).catch(() => {});
+  } catch (error) {
+    // falha de rede não pode travar o diagnóstico
+  }
+}
+
+const OFFER_HOOKS = {
+  certainty: "O audiobook mostra como criar segurança sem controle, para as conversas difíceis pararem de virar guerra fria.",
+  variety: "O audiobook mostra como trazer leveza e novidade de volta antes que a rotina vire distância.",
+  significance: "O audiobook mostra como pedir valorização sem cobrança e parar de disputar quem tem razão.",
+  love: "O audiobook mostra como reconstruir presença e conexão antes que o silêncio vire costume.",
+  growth: "O audiobook mostra como transformar conversa em mudança real, para as desculpas voltarem a ter valor.",
+  contribution: "O audiobook mostra como equilibrar o cuidado, para ninguém amar carregando peso demais."
+};
+
+function renderOfferPersonal() {
+  const box = elements.offerPersonal;
+  if (!box) return;
+  if (!state.quiz.result || !state.lead) {
+    box.hidden = true;
+    return;
+  }
+  const key = state.quiz.result.primaryNeed;
+  const need = relationshipNeeds[key];
+  const hook = OFFER_HOOKS[key];
+  if (!need || !hook) {
+    box.hidden = true;
+    return;
+  }
+  const firstName = getFirstName(state.lead.name);
+  box.innerHTML = `<strong>${firstName ? firstName + ", s" : "S"}ua necessidade dominante hoje é ${need.label}.</strong> ${hook} Cada mês no mesmo padrão deixa o caminho de volta mais longo.`;
+  box.hidden = false;
 }
 
 function loadState() {
