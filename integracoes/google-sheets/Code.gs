@@ -2,8 +2,8 @@
  * Recebe os leads do Diagnóstico das 6 Necessidades Humanas e grava numa planilha Google.
  *
  * Como instalar (5 minutos):
- * 1. Crie uma planilha nova no Google Planilhas (ex.: "Leads Diagnóstico Despertar").
- * 2. Menu Extensões > Apps Script. Apague o que estiver lá e cole este arquivo inteiro.
+ * 1. Crie uma planilha nova no Google Planilhas (ex.: "Leads Diagnóstico Despertar") e cole o ID dela em PLANILHA_ID.
+ * 2. Em script.google.com > Novo projeto (ou Extensões > Apps Script na planilha), cole este arquivo inteiro.
  * 3. Salve. Clique em Implantar > Nova implantação > tipo "App da Web".
  *    - Executar como: Eu
  *    - Quem pode acessar: Qualquer pessoa
@@ -24,6 +24,12 @@
 const NOME_ABA = 'Leads';
 const AVISAR_POR_EMAIL = true;
 const ABA_META = 'Publico_Meta';
+// ID da planilha "Leads Diagnóstico Despertar" (funciona como script separado ou vinculado)
+const PLANILHA_ID = '1xQNWvBTJNx5v3MWbAvYkyw9qRBnLASI6zB-8r9rIFps';
+
+function planilha() {
+  return PLANILHA_ID ? SpreadsheetApp.openById(PLANILHA_ID) : SpreadsheetApp.getActiveSpreadsheet();
+}
 
 const COLUNAS = [
   'ID do lead', 'Criado em', 'Atualizado em', 'Status', 'Nome', 'WhatsApp', 'Link WhatsApp',
@@ -100,7 +106,7 @@ function doGet() {
 }
 
 function obterAba() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = planilha();
   let aba = ss.getSheetByName(NOME_ABA);
   if (!aba) {
     aba = ss.insertSheet(NOME_ABA);
@@ -122,7 +128,7 @@ function acharLinha(aba, id) {
 }
 
 function adicionarPublicoMeta(nome, whatsapp) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = planilha();
   let aba = ss.getSheetByName(ABA_META);
   if (!aba) {
     aba = ss.insertSheet(ABA_META);
@@ -163,7 +169,7 @@ function avisar(nome, whatsapp, utm) {
     MailApp.sendEmail(email, 'Novo lead no Diagnóstico: ' + nome,
       'Nome: ' + nome + '\nWhatsApp: https://wa.me/55' + whatsapp +
       '\nOrigem: ' + (utm.utm_source || 'direto') + ' / ' + (utm.utm_campaign || '-') +
-      '\n\nPlanilha: ' + SpreadsheetApp.getActiveSpreadsheet().getUrl());
+      '\n\nPlanilha: ' + planilha().getUrl());
   } catch (err) { /* sem e-mail, segue o fluxo */ }
 }
 
