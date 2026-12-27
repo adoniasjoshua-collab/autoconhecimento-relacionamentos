@@ -5,9 +5,9 @@ const whatsappMessage =
 const oldPrice = "R$ 97,90";
 const newPrice = "R$ 37,90";
 const headlineText =
-  "Autoconhecimento para relacionamentos: entenda seus padrões e receba um plano prático para agir com mais clareza";
+  "Descubra o que está travando o seu relacionamento";
 const subheadlineText =
-  "Comece pelo diagnóstico gratuito: em 12 perguntas você descobre qual necessidade está travando o seu relacionamento e recebe um plano prático de 7 dias. Quando fizer sentido, aprofunde com o Despertar.";
+  "Um diagnóstico gratuito de 12 perguntas mostra qual das 6 necessidades humanas está pedindo atenção e qual é o seu próximo passo.";
 const fallbackCheckoutSection = "#oferta";
 
 document.addEventListener("DOMContentLoaded", () => {
