@@ -2,8 +2,8 @@
  * Recebe os leads do Diagnóstico das 6 Necessidades Humanas e grava numa planilha Google.
  *
  * Como instalar (5 minutos):
- * 1. Crie uma planilha nova no Google Planilhas (ex.: "Leads Diagnóstico Despertar").
- * 2. Menu Extensões > Apps Script. Apague o que estiver lá e cole este arquivo inteiro.
+ * 1. Crie uma planilha nova no Google Planilhas (ex.: "Leads Diagnóstico Despertar") e cole o ID dela em PLANILHA_ID.
+ * 2. Em script.google.com > Novo projeto (ou Extensões > Apps Script na planilha), cole este arquivo inteiro.
  * 3. Salve. Clique em Implantar > Nova implantação > tipo "App da Web".
  *    - Executar como: Eu
  *    - Quem pode acessar: Qualquer pessoa
@@ -16,10 +16,20 @@
  * - "quiz_completed" (pessoa terminou as 12 perguntas): completa a mesma linha com o resultado.
  * - A ligação entre os dois eventos é a coluna "ID do lead".
  * - Se AVISAR_POR_EMAIL for true, você recebe um e-mail a cada lead novo.
+ * - Aba "Publico_Meta": só quem marcou o consentimento, já no formato da lista de clientes
+ *   da Meta (phone com 55 + DDD, fn, country). Para usar: Arquivo > Fazer download > CSV
+ *   dessa aba e subir em Meta Ads > Públicos > Público personalizado > Lista de clientes.
  */
 
 const NOME_ABA = 'Leads';
 const AVISAR_POR_EMAIL = true;
+const ABA_META = 'Publico_Meta';
+// ID da planilha "Leads Diagnóstico Despertar" (funciona como script separado ou vinculado)
+const PLANILHA_ID = '1xQNWvBTJNx5v3MWbAvYkyw9qRBnLASI6zB-8r9rIFps';
+
+function planilha() {
+  return PLANILHA_ID ? SpreadsheetApp.openById(PLANILHA_ID) : SpreadsheetApp.getActiveSpreadsheet();
+}
 
 const COLUNAS = [
   'ID do lead', 'Criado em', 'Atualizado em', 'Status', 'Nome', 'WhatsApp', 'Link WhatsApp',
@@ -79,6 +89,7 @@ function doPost(e) {
       valores['Criado em'] = agora;
       if (!valores['Status']) valores['Status'] = 'Novo lead';
       aba.appendRow(COLUNAS.map(function (col) { return col in valores ? valores[col] : ''; }));
+      if (lead.consent) adicionarPublicoMeta(nome, whatsapp);
       if (AVISAR_POR_EMAIL) avisar(nome, whatsapp, utm);
     }
     return resposta({ ok: true });
@@ -95,7 +106,7 @@ function doGet() {
 }
 
 function obterAba() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = planilha();
   let aba = ss.getSheetByName(NOME_ABA);
   if (!aba) {
     aba = ss.insertSheet(NOME_ABA);
@@ -114,6 +125,24 @@ function acharLinha(aba, id) {
     if (String(ids[i][0]) === id) return i + 2;
   }
   return null;
+}
+
+function adicionarPublicoMeta(nome, whatsapp) {
+  const ss = planilha();
+  let aba = ss.getSheetByName(ABA_META);
+  if (!aba) {
+    aba = ss.insertSheet(ABA_META);
+    aba.appendRow(['phone', 'fn', 'country']);
+    aba.setFrozenRows(1);
+  }
+  const phone = whatsapp.length <= 11 ? '55' + whatsapp : whatsapp;
+  const total = aba.getLastRow();
+  if (total > 1) {
+    const phones = aba.getRange(2, 1, total - 1, 1).getValues().map(function (r) { return String(r[0]); });
+    if (phones.indexOf(phone) !== -1) return;
+  }
+  const primeiroNome = nome.split(/\s+/)[0].toLowerCase();
+  aba.appendRow([phone, primeiroNome, 'br']);
 }
 
 function lerUtm(url) {
@@ -140,7 +169,7 @@ function avisar(nome, whatsapp, utm) {
     MailApp.sendEmail(email, 'Novo lead no Diagnóstico: ' + nome,
       'Nome: ' + nome + '\nWhatsApp: https://wa.me/55' + whatsapp +
       '\nOrigem: ' + (utm.utm_source || 'direto') + ' / ' + (utm.utm_campaign || '-') +
-      '\n\nPlanilha: ' + SpreadsheetApp.getActiveSpreadsheet().getUrl());
+      '\n\nPlanilha: ' + planilha().getUrl());
   } catch (err) { /* sem e-mail, segue o fluxo */ }
 }
 

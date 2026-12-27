@@ -1149,13 +1149,26 @@ function syncExternalLinks(selector, url) {
   });
 }
 
+function withNeedLabels(quiz) {
+  if (!quiz || !quiz.result) return quiz;
+  const label = (key) => relationshipNeeds[key]?.label || key;
+  return {
+    ...quiz,
+    result: {
+      ...quiz.result,
+      primaryNeed: label(quiz.result.primaryNeed),
+      secondaryNeed: label(quiz.result.secondaryNeed)
+    }
+  };
+}
+
 function buildPayload(eventType) {
   return {
     eventType,
     source: "diagnostico-seis-necessidades-humanas",
     capturedAt: new Date().toISOString(),
     lead: state.lead,
-    quiz: state.quiz,
+    quiz: withNeedLabels(state.quiz),
     page: {
       title: document.title,
       url: window.location.href
