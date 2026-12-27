@@ -416,7 +416,8 @@ const defaultState = () => ({
   quiz: {
     currentQuestion: 0,
     answers: [],
-    result: null
+    result: null,
+    leadConfirmed: false
   }
 });
 
@@ -478,10 +479,15 @@ function handleLeadSubmit(event) {
     return;
   }
 
+  const previousLead = state.lead;
+  const samePerson = previousLead
+    && onlyDigits(previousLead.whatsapp || "") === onlyDigits(validation.data.whatsapp || "")
+    && (previousLead.name || "").trim().toLowerCase() === (validation.data.name || "").trim().toLowerCase();
   state.lead = {
     ...validation.data,
-    createdAt: state.lead?.createdAt || new Date().toISOString()
+    createdAt: samePerson ? previousLead.createdAt : new Date().toISOString()
   };
+  state.quiz.leadConfirmed = true;
   saveState();
 
   showFormMessage("Pronto! Seu resultado está logo abaixo.", "success");
@@ -583,13 +589,13 @@ function renderLeadState() {
   elements.whatsapp.value = state.lead.whatsapp || "";
   elements.consent.checked = Boolean(state.lead.consent);
 
-  if (!elements.formStatus.textContent) {
-    showFormMessage("Seus dados já estão salvos. Você pode continuar de onde parou.", "success");
+  if (!elements.formStatus.textContent && state.quiz.result && !state.quiz.leadConfirmed) {
+    showFormMessage("Confirme seus dados. Se o resultado for de outra pessoa, troque o nome e o WhatsApp.", "");
   }
 }
 
 function renderQuizState() {
-  if (state.quiz.result && !state.lead) {
+  if (state.quiz.result && (!state.lead || !state.quiz.leadConfirmed)) {
     elements.quizLocked.classList.remove("is-hidden");
     elements.quizFlow.classList.add("is-hidden");
     elements.quizComplete.classList.add("is-hidden");
@@ -717,18 +723,19 @@ function completeQuiz() {
 
   saveState();
   window.despertarTrack?.("quiz_finished", { primary_need: primaryNeed });
-  if (state.lead) {
-    sendLeadToWebhook(buildPayload("quiz_completed"));
-    window.despertarTrack?.("quiz_complete", { primary_need: primaryNeed });
-  }
+  // O contato é pedido (ou confirmado) sempre, antes de liberar o resultado:
+  // o envio para a planilha acontece no envio do formulário.
+  state.quiz.leadConfirmed = false;
+  saveState();
+  showFormMessage("", "");
 
   render();
-  scrollToSection(state.lead ? "result" : "diagnosis");
+  scrollToSection("diagnosis");
 }
 
 function renderResultState() {
   renderOfferPersonal();
-  if (!state.quiz.result || !state.lead) {
+  if (!state.quiz.result || !state.lead || !state.quiz.leadConfirmed) {
     elements.resultSection.classList.add("is-hidden");
     elements.resultCard.className = "result-card";
     elements.resultSide.className = "result-side";
@@ -1468,6 +1475,10 @@ function loadState() {
     }
 
     const parsed = JSON.parse(savedState);
+    // Quem já tinha resultado liberado antes desta versão não precisa confirmar de novo.
+    if (parsed.quiz?.result && parsed.lead && parsed.quiz.leadConfirmed === undefined) {
+      parsed.quiz.leadConfirmed = true;
+    }
     return {
       ...defaultState(),
       ...parsed,
