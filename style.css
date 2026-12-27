@@ -1316,3 +1316,9 @@ body[data-checkout-ready="false"] [data-checkout-button] {
     transform: none;
   }
 }
+
+/* Página inicial como porta de entrada: no celular, o mockup do audiobook sai do topo
+   para o caminho até as 6 necessidades ficar curto */
+@media (max-width: 760px) {
+  .hero__media { display: none; }
+}
