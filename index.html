@@ -88,6 +88,10 @@
 }
     </script>
     <script src="assets/js/tracking.js" defer></script>
+    <style>
+      /* Desktop: título e botão começam no topo do hero, para o botão aparecer na primeira tela em 1366x768 */
+      @media (min-width: 960px) { .hero__content { align-items: start; } }
+    </style>
 </head>
   <body>
     <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
@@ -120,14 +124,8 @@
               <p class="eyebrow">
                 Autoconhecimento para relacionamentos com aplicação prática
               </p>
-              <h1 data-headline>
-                Comece sua jornada de clareza emocional e descubra o que está
-                dirigindo seus relacionamentos
-              </h1>
-              <p class="hero__lead" data-subheadline>
-              Antes de tentar mudar tudo, descubra por onde começar. Um diagnóstico gratuito mostra qual necessidade está
-              pedindo atenção no seu relacionamento e qual é o próximo passo.
-            </p>
+              <h1 data-headline>Descubra o que está travando o seu relacionamento</h1>
+              <p class="hero__lead" data-subheadline>Um diagnóstico gratuito de 12 perguntas mostra qual das 6 necessidades humanas está pedindo atenção e qual é o seu próximo passo.</p>
             <div class="hero__cta-direct" style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin:20px 0 8px">
               <a class="btn btn--primary" href="diagnostico-seis-necessidades-humanas.html">Fazer meu diagnóstico grátis →</a>
               <span class="microcopy" style="margin:0">Grátis · 12 perguntas · resultado na hora</span>
