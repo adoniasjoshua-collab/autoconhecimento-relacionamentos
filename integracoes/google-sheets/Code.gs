@@ -16,10 +16,14 @@
  * - "quiz_completed" (pessoa terminou as 12 perguntas): completa a mesma linha com o resultado.
  * - A ligação entre os dois eventos é a coluna "ID do lead".
  * - Se AVISAR_POR_EMAIL for true, você recebe um e-mail a cada lead novo.
+ * - Aba "Publico_Meta": só quem marcou o consentimento, já no formato da lista de clientes
+ *   da Meta (phone com 55 + DDD, fn, country). Para usar: Arquivo > Fazer download > CSV
+ *   dessa aba e subir em Meta Ads > Públicos > Público personalizado > Lista de clientes.
  */
 
 const NOME_ABA = 'Leads';
 const AVISAR_POR_EMAIL = true;
+const ABA_META = 'Publico_Meta';
 
 const COLUNAS = [
   'ID do lead', 'Criado em', 'Atualizado em', 'Status', 'Nome', 'WhatsApp', 'Link WhatsApp',
@@ -79,6 +83,7 @@ function doPost(e) {
       valores['Criado em'] = agora;
       if (!valores['Status']) valores['Status'] = 'Novo lead';
       aba.appendRow(COLUNAS.map(function (col) { return col in valores ? valores[col] : ''; }));
+      if (lead.consent) adicionarPublicoMeta(nome, whatsapp);
       if (AVISAR_POR_EMAIL) avisar(nome, whatsapp, utm);
     }
     return resposta({ ok: true });
@@ -114,6 +119,24 @@ function acharLinha(aba, id) {
     if (String(ids[i][0]) === id) return i + 2;
   }
   return null;
+}
+
+function adicionarPublicoMeta(nome, whatsapp) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let aba = ss.getSheetByName(ABA_META);
+  if (!aba) {
+    aba = ss.insertSheet(ABA_META);
+    aba.appendRow(['phone', 'fn', 'country']);
+    aba.setFrozenRows(1);
+  }
+  const phone = whatsapp.length <= 11 ? '55' + whatsapp : whatsapp;
+  const total = aba.getLastRow();
+  if (total > 1) {
+    const phones = aba.getRange(2, 1, total - 1, 1).getValues().map(function (r) { return String(r[0]); });
+    if (phones.indexOf(phone) !== -1) return;
+  }
+  const primeiroNome = nome.split(/\s+/)[0].toLowerCase();
+  aba.appendRow([phone, primeiroNome, 'br']);
 }
 
 function lerUtm(url) {
