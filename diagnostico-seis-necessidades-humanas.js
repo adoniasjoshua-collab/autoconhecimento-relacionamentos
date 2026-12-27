@@ -450,7 +450,8 @@ function init() {
     quizReward: document.getElementById("quizReward"),
     resultSection: document.getElementById("result"),
     resultCard: document.getElementById("resultCard"),
-    resultSide: document.getElementById("resultSide")
+    resultSide: document.getElementById("resultSide"),
+    needsWheel: document.getElementById("needsWheel")
   };
 
   hydrateExternalLinks();
@@ -733,6 +734,7 @@ function renderResultState() {
     elements.resultSide.className = "result-side";
     elements.resultCard.innerHTML = "";
     elements.resultSide.innerHTML = "";
+    renderNeedsWheel(null);
     return;
   }
 
@@ -802,20 +804,8 @@ function renderResultState() {
     </div>
     <div class="result-side__block">
       <strong>Mapa das 6 necessidades</strong>
-      <div class="need-score-list">
-        ${needBreakdown.map((need) => `
-          <div class="need-score">
-            <div class="need-score__top">
-              <span>${need.label}</span>
-              <strong>${need.score}/${need.maxScore}</strong>
-            </div>
-            <div class="need-score__bar" aria-hidden="true">
-              <span style="width: ${need.percent}%"></span>
-            </div>
-            <small>${need.levelLabel}</small>
-          </div>
-        `).join("")}
-      </div>
+      <p>Veja a sua roda completa, com dicas para cada necessidade, logo abaixo.</p>
+      <a class="result-side__link" href="#needsWheel">Ver minha roda das 6 necessidades ↓</a>
     </div>
     <h3>Próximos passos simples</h3>
     <ul>
@@ -840,7 +830,255 @@ function renderResultState() {
     <a class="btn btn--whatsapp btn--full" href="${shareUrl}" target="_blank" rel="noopener noreferrer">Enviar meu resultado no WhatsApp</a>
   `;
 
+  renderNeedsWheel(needBreakdown, firstName);
   hydrateExternalLinks();
+}
+
+/* ===== Roda das 6 necessidades (resultado) =====
+   Atendimento = 100 - pontos de atenção da necessidade (2 perguntas, 0 a 4 pontos).
+   Necessidades opostas ficam frente a frente: Certeza x Variedade,
+   Importância x Conexão, Crescimento x Contribuição. */
+const WHEEL_ORDER = ["certainty", "significance", "growth", "variety", "love", "contribution"];
+
+const NEED_WHEEL = {
+  certainty: {
+    short: "Certeza",
+    color: "#7fb3e6",
+    falta: [
+      "Façam o \"acordo da semana\" no domingo à noite: quem leva quem, quem paga qual conta, que horas cada um chega. Previsibilidade acalma.",
+      "Antes de um assunto difícil, combinem as regras: sem gritar, sem print de conversa e pausa de 20 minutos se esquentar."
+    ],
+    manter: "Quando algo mudar (horário, dinheiro, visita da família), avisem antes, não depois.",
+    excesso: "Certeza demais vira controle: olhar o celular do outro, ciúme e cobrança de localização não trazem segurança, só medo.",
+    fases: "Namoro: deixar claro o que vocês são. Casados: combinar dinheiro, rotina e o espaço da família de cada um. Com filhos: dividir a carga mental sem cobrança. Maturidade: planejar juntos os próximos anos."
+  },
+  variety: {
+    short: "Variedade",
+    color: "#e8a0bf",
+    falta: [
+      "Um encontro barato por semana fora do roteiro: açaí na praça, pastel na feira, caminhada no fim da tarde.",
+      "Revezem quem escolhe o programa da semana, e o outro topa sem vetar."
+    ],
+    manter: "Continuem surpreendendo: um bilhete, uma playlist, um lugar novo por mês.",
+    excesso: "Variedade demais vira instabilidade: brigar para sentir alguma coisa, provocar ciúme ou buscar emoção fora da relação.",
+    fases: "Namoro: manter a curiosidade depois da paixão inicial. Casados: fugir do \"casa, trabalho, série\". Com filhos: pelo menos 2 horas por mês só do casal, com a ajuda da avó ou de alguém de confiança. Maturidade: viagens, hobbies e projetos novos."
+  },
+  significance: {
+    short: "Importância",
+    color: "#efc58a",
+    falta: [
+      "Um elogio específico por dia, falado ou no WhatsApp: \"gostei de como você resolveu aquilo\", não só \"te amo\".",
+      "Valorize o outro na frente da família e dos amigos. Defeito não se expõe no churrasco nem no grupo da família."
+    ],
+    manter: "Continuem reconhecendo o esforço invisível: a louça, buscar na escola, segurar a barra das contas.",
+    excesso: "Importância demais vira disputa: quem tem razão, quem ganha mais, quem sofre mais.",
+    fases: "Namoro: se sentir escolhido de verdade. Casados: reconhecer o esforço da rotina. Com filhos: não virar só \"pai\" e \"mãe\" um para o outro. Maturidade: admirar a história que vocês construíram."
+  },
+  love: {
+    short: "Conexão",
+    color: "#e98a78",
+    falta: [
+      "15 minutos por noite sem celular: \"como foi seu dia de verdade?\". Escute sem tentar consertar.",
+      "Voltem ao toque sem segundas intenções: abraço demorado na chegada, mão dada no mercado."
+    ],
+    manter: "Protejam o ritual que conecta vocês: o café juntos, a conversa antes de dormir, o domingo só de vocês.",
+    excesso: "Conexão demais vira fusão: largar amigos, hobbies e a própria identidade para viver só a relação.",
+    fases: "Namoro: abrir o coração aos poucos. Casados: não virar só sócios da casa. Com filhos: o casal não pode sumir atrás da família. Maturidade: redescobrir quem o outro se tornou."
+  },
+  growth: {
+    short: "Crescimento",
+    color: "#82c59a",
+    falta: [
+      "Escolham 1 ajuste para os próximos 7 dias (por exemplo, avisar quando for atrasar) e conversem no domingo: funcionou?",
+      "Depois de uma briga, troquem \"quem errou?\" por \"o que a gente faz diferente da próxima vez?\"."
+    ],
+    manter: "Aprendam juntos: um livro, um curso ou um podcast de relacionamento para ouvir no carro.",
+    excesso: "Crescimento demais vira cobrança: tratar o parceiro como projeto de reforma ou nunca estar satisfeito.",
+    fases: "Namoro: descobrir como o outro lida com conflito. Casados: parar de repetir a mesma briga. Com filhos: ensinar pelo exemplo como um casal se resolve. Maturidade: continuar aprendendo, sem achar que já sabe tudo do outro."
+  },
+  contribution: {
+    short: "Contribuição",
+    color: "#b9a3e3",
+    falta: [
+      "Pergunte hoje: \"o que eu posso tirar das suas costas esta semana?\". E faça sem jogar na cara depois.",
+      "Façam algo juntos pelos outros: ajudar um familiar, uma ação da igreja ou do bairro. Servir junto une."
+    ],
+    manter: "Mantenham a divisão justa da casa e o cuidado com quem vocês amam: pais, filhos e amigos.",
+    excesso: "Contribuição demais vira anulação: cuidar de todo mundo e se esquecer de si, ou ajudar para cobrar depois.",
+    fases: "Namoro: cuidar sem querer controlar. Casados: dividir a casa de forma justa. Com filhos: não deixar a carga cair em uma pessoa só. Maturidade: deixar um legado juntos, na família e na comunidade."
+  }
+};
+
+const WHEEL_PAIRS = [
+  {
+    a: "certainty", b: "variety",
+    aHigh: "Muita segurança e pouca novidade: a relação está estável, mas pode estar no piloto automático.",
+    bHigh: "Tem emoção, mas falta chão: os altos e baixos cansam os dois."
+  },
+  {
+    a: "significance", b: "love",
+    aHigh: "Cada um se sente valorizado, mas a intimidade esfriou.",
+    bHigh: "Existe carinho, mas alguém está se sentindo invisível."
+  },
+  {
+    a: "growth", b: "contribution",
+    aHigh: "Vocês querem evoluir, mas o cuidado prático com o outro ficou para depois.",
+    bHigh: "Sobra cuidado e falta evolução: os mesmos conflitos voltam."
+  }
+];
+
+function getNeedFulfilment(pct) {
+  if (pct >= 100) return { label: "Bem atendida", tone: "ok" };
+  if (pct >= 75) return { label: "Boa base", tone: "ok" };
+  if (pct >= 50) return { label: "Pedindo atenção", tone: "warn" };
+  return { label: "Em falta", tone: "low" };
+}
+
+function wheelPoint(cx, cy, r, angleDeg) {
+  const rad = (angleDeg * Math.PI) / 180;
+  return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+}
+
+function wheelSlicePath(cx, cy, r, startDeg, endDeg) {
+  const [x1, y1] = wheelPoint(cx, cy, r, startDeg);
+  const [x2, y2] = wheelPoint(cx, cy, r, endDeg);
+  return `M${cx},${cy} L${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 0 1 ${x2.toFixed(1)},${y2.toFixed(1)} Z`;
+}
+
+function buildNeedsWheelSvg(fulfilmentByKey) {
+  const cx = 250;
+  const cy = 205;
+  const rMax = 128;
+  const rings = [0.25, 0.5, 0.75, 1].map((f) => `<circle class="needs-wheel__ring" cx="${cx}" cy="${cy}" r="${(rMax * f).toFixed(1)}"/>`).join("");
+  let ghosts = "";
+  let slices = "";
+  let spokes = "";
+  let labels = "";
+
+  WHEEL_ORDER.forEach((key, i) => {
+    const meta = NEED_WHEEL[key];
+    const center = -90 + i * 60;
+    const start = center - 30;
+    const end = center + 30;
+    const pct = fulfilmentByKey[key] ?? 0;
+    const r = Math.max(pct, 5) / 100 * rMax;
+    ghosts += `<path class="needs-wheel__ghost" d="${wheelSlicePath(cx, cy, rMax, start, end)}" fill="${meta.color}"/>`;
+    slices += `<path class="needs-wheel__slice" style="--i:${i}" d="${wheelSlicePath(cx, cy, r, start + 1, end - 1)}" fill="${meta.color}"/>`;
+    const [sx, sy] = wheelPoint(cx, cy, rMax, start);
+    spokes += `<line class="needs-wheel__spoke" x1="${cx}" y1="${cy}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}"/>`;
+
+    const [lx, ly] = wheelPoint(cx, cy, rMax + 22, center);
+    const cos = Math.cos((center * Math.PI) / 180);
+    const anchor = Math.abs(cos) < 0.2 ? "middle" : cos > 0 ? "start" : "end";
+    const isTop = center === -90;
+    const isBottom = center === 90;
+    const nameY = isTop ? ly - 16 : isBottom ? ly + 4 : ly - 4;
+    labels += `
+      <text class="needs-wheel__label" x="${lx.toFixed(1)}" y="${nameY.toFixed(1)}" text-anchor="${anchor}">${meta.short}</text>
+      <text class="needs-wheel__value" x="${lx.toFixed(1)}" y="${(nameY + 17).toFixed(1)}" text-anchor="${anchor}" fill="${meta.color}">${pct}%</text>`;
+  });
+
+  const summary = WHEEL_ORDER.map((key) => `${NEED_WHEEL[key].short} ${fulfilmentByKey[key] ?? 0}%`).join(", ");
+  return `
+    <svg class="needs-wheel__svg" viewBox="0 0 500 420" role="img" aria-label="Roda das 6 necessidades atendidas: ${summary}">
+      ${ghosts}${rings}${slices}${spokes}
+      <circle class="needs-wheel__hub" cx="${cx}" cy="${cy}" r="4"/>
+      ${labels}
+    </svg>`;
+}
+
+function buildWheelPairs(fulfilmentByKey) {
+  return WHEEL_PAIRS.map((pair) => {
+    const a = fulfilmentByKey[pair.a] ?? 0;
+    const b = fulfilmentByKey[pair.b] ?? 0;
+    const gap = Math.abs(a - b);
+    let text = "Par em equilíbrio. O trabalho aqui é manter.";
+    let tone = "ok";
+    if (gap >= 50) {
+      text = a > b ? pair.aHigh : pair.bHigh;
+      tone = "warn";
+    } else if (a <= 25 && b <= 25) {
+      text = "Os dois lados estão com fome: comecem pelo mais fácil de mudar esta semana.";
+      tone = "low";
+    }
+    return `
+      <li class="needs-pair needs-pair--${tone}">
+        <strong>${NEED_WHEEL[pair.a].short} ${a}% <span aria-hidden="true">×</span> ${NEED_WHEEL[pair.b].short} ${b}%</strong>
+        <p>${text}</p>
+      </li>`;
+  }).join("");
+}
+
+function buildWheelCards(needBreakdown) {
+  return needBreakdown.map((need, index) => {
+    const meta = NEED_WHEEL[need.key];
+    const pct = 100 - need.percent;
+    const status = getNeedFulfilment(pct);
+    let tips;
+    if (pct < 50) {
+      tips = `<strong>Faça esta semana</strong><ul>${meta.falta.map((t) => `<li>${t}</li>`).join("")}</ul>`;
+    } else if (pct < 75) {
+      tips = `<strong>Faça esta semana</strong><ul><li>${meta.falta[0]}</li></ul>`;
+    } else {
+      const warn = pct >= 100 ? `<p class="needs-card__warn"><strong>Cuidado com o excesso:</strong> ${meta.excesso}</p>` : "";
+      tips = `<strong>Para manter</strong><ul><li>${meta.manter}</li></ul>${warn}`;
+    }
+    const first = index === 0 && pct < 75 ? `<span class="needs-card__flag">Comece por aqui</span>` : "";
+    return `
+      <article class="needs-card needs-card--${status.tone}" style="--need-color:${meta.color}">
+        <header class="needs-card__head">
+          <span class="needs-card__dot" aria-hidden="true"></span>
+          <h4>${relationshipNeeds[need.key].label}</h4>
+          ${first}
+        </header>
+        <div class="needs-card__meter" aria-hidden="true"><span style="width:${Math.max(pct, 4)}%"></span></div>
+        <p class="needs-card__status"><strong>${pct}% atendida</strong> · ${status.label}</p>
+        ${tips}
+        <details class="needs-card__phases">
+          <summary>Como isso muda em cada fase da relação</summary>
+          <p>${meta.fases}</p>
+        </details>
+      </article>`;
+  }).join("");
+}
+
+function renderNeedsWheel(needBreakdown, firstName) {
+  if (!elements.needsWheel) {
+    return;
+  }
+  if (!needBreakdown) {
+    elements.needsWheel.innerHTML = "";
+    elements.needsWheel.hidden = true;
+    return;
+  }
+  const fulfilmentByKey = needBreakdown.reduce((acc, need) => {
+    acc[need.key] = 100 - need.percent;
+    return acc;
+  }, {});
+  const average = Math.round(Object.values(fulfilmentByKey).reduce((s, v) => s + v, 0) / 6);
+
+  elements.needsWheel.hidden = false;
+  elements.needsWheel.innerHTML = `
+    <div class="needs-wheel__intro">
+      <span class="result-side__pill">Sua roda das 6 necessidades</span>
+      <h3>${firstName ? `${firstName}, veja` : "Veja"} como cada necessidade está sendo atendida hoje</h3>
+      <p>Quanto mais cheia a fatia, mais essa necessidade está sendo atendida na relação. As necessidades opostas ficam frente a frente: o objetivo é equilíbrio, não perfeição.</p>
+    </div>
+    <div class="needs-wheel__layout">
+      <figure class="needs-wheel__figure">
+        ${buildNeedsWheelSvg(fulfilmentByKey)}
+        <figcaption>Média de atendimento: <strong>${average}%</strong>. Cada anel vale 25%.</figcaption>
+      </figure>
+      <div class="needs-wheel__pairs">
+        <strong>Equilíbrio entre opostas</strong>
+        <ul>${buildWheelPairs(fulfilmentByKey)}</ul>
+      </div>
+    </div>
+    <div class="needs-wheel__cards">
+      ${buildWheelCards(needBreakdown)}
+    </div>
+    <p class="needs-wheel__note">Dicas educativas para o dia a dia do casal. Não substituem acompanhamento psicológico.</p>
+  `;
 }
 
 function resetQuiz() {
