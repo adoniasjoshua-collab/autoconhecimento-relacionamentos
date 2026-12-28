@@ -745,7 +745,7 @@ function renderResultState() {
     return;
   }
 
-  const firstName = getFirstName(state.lead?.name);
+  const firstName = String(getFirstName(state.lead?.name) || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const profile = getResultProfile(state.quiz.result.totalScore);
   const primaryNeedKey = state.quiz.result.primaryNeed || getPrimaryNeed(state.quiz.answers);
   const primaryNeed = relationshipNeeds[primaryNeedKey] || relationshipNeeds.love;
@@ -1462,7 +1462,8 @@ function renderOfferPersonal() {
     box.hidden = true;
     return;
   }
-  const firstName = getFirstName(state.lead.name);
+  // o nome vem do formulário: escapado antes de entrar no HTML
+  const firstName = String(getFirstName(state.lead.name) || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   box.innerHTML = `<strong>${firstName ? firstName + ", s" : "S"}ua necessidade dominante hoje é ${need.label}.</strong> ${hook} Cada mês no mesmo padrão deixa o caminho de volta mais longo.`;
   box.hidden = false;
 }
